@@ -28,9 +28,15 @@ button.act{background:#d3d3d3!important;color:#e8923a!important;width:64px;heigh
 pre{background:#ffffcc!important;color:#222!important;font:20px system-ui,sans-serif!important}canvas{border:0!important}
 .row b{font-weight:400;opacity:.75;text-align:center;font-size:18px}.row b:first-child{text-align:left;font-size:16px;line-height:1.1}.sub{display:block;font-size:9px;opacity:.8}.row{gap:8px!important;margin:8px 0!important}
 .grid4 .b svg{width:62px;height:62px}
+select{width:100%;padding:8px 2px;font-size:17px;border:0;border-bottom:1px solid #888;background:transparent;color:var(--fg);border-radius:0}
 </style></head><body>
 <noscript><p style="color:#c00;font-weight:700">JavaScript je isključen. Otvori ovu stranicu u Safariju (ne kao preuzetu datoteku u Files).</p></noscript>
-<h1><span>CNC konus / radijus<div style="font-size:12px;font-weight:400">created by Anel</div></span><span class="hbs"><button class="hb" id="hbS" title="Oblik i vrh noža">⚙</button><button class="hb" id="hbG" title="G-kod">G1</button></span></h1>
+<h1><span>CNC konus / radijus<div style="font-size:12px;font-weight:400">created by Anel</div></span><span class="hbs"><button class="hb" id="hbT" title="Navoji">M</button><button class="hb" id="hbS" title="Oblik i vrh noža">⚙</button><button class="hb" id="hbG" title="G-kod">G1</button></span></h1>
+<div id="thr" style="display:none;border-bottom:2px solid #ccc;margin-bottom:8px;padding-bottom:6px">
+<div class="row3"><label><small>Navoj</small><select id="tt"></select></label><label><small>Veličina</small><select id="ts"></select></label><label><small>Obrada</small><select id="ti"><option value="0">Spolja</option><option value="1">Iznutra</option></select></label></div>
+<div class="row3"><label><small>Prečnik d</small><input id="td" type="text" inputmode="decimal" autocomplete="off"></label><label><small>Korak P</small><input id="tp" type="text" inputmode="decimal" autocomplete="off"></label><label><small>Broj prolaza (auto)</small><input id="tn" type="text" inputmode="decimal" autocomplete="off"></label></div>
+<div class="row3"><label><small>Početni Z</small><input id="tz1" type="text" inputmode="decimal" autocomplete="off"></label><label><small>Krajnji Z</small><input id="tz2" type="text" inputmode="decimal" autocomplete="off"></label><button class="act" id="tc" title="Izračunaj navoj" style="align-self:end">✔</button></div>
+<div class="err" id="terr"></div><div id="tinfo" style="font-size:13px;margin:4px 0"></div><pre id="tout"></pre></div>
 <div class="row"><span></span><b>X</b><b>Z</b><b>R</b></div>
 <div class="row"><b>P1</b><input id="p1x" type="text" inputmode="decimal" autocomplete="off"><input id="p1z" type="text" inputmode="decimal" autocomplete="off"><input id="p1r" type="text" inputmode="decimal" autocomplete="off" placeholder="R"></div>
 <div class="row"><b>P2</b><input id="p2x" type="text" inputmode="decimal" autocomplete="off"><input id="p2z" type="text" inputmode="decimal" autocomplete="off"><input id="p2r" type="text" inputmode="decimal" autocomplete="off" placeholder="R"></div>
@@ -71,7 +77,7 @@ function calc(){
  let w=T('K'),h=T('I');const p1z=T('p1z'),p2z=T('p2z'),p1x=T('p1x'),p2x=T('p2x');
  if(w===null&&p1z!==null&&p2z!==null)w=Math.abs(p1z-p2z);
  if(h===null&&p1x!==null&&p2x!==null)h=Math.abs(p2x-p1x)*f;
- if(w===null&&h===null){$('err').textContent='Upiši npr. krajnji X, početni Z i K (ili I), pa Izračunaj.';return}
+ if(w===null&&h===null){$('err').textContent='Upiši npr. P2 X, P1 Z i K (ili I), pa Izračunaj.';return}
  const thr=(T('th')===null?45:T('th'))*Math.PI/180;
  if(w===null)w=h/Math.tan(thr);if(h===null)h=w*Math.tan(thr);
  let z1,z2,r1,r2;
@@ -145,5 +151,38 @@ const flip=()=>{if(!lf)return;const v=lf.value.trim();lf.value=v.startsWith('-')
 build();
 $('hbS').onclick=()=>{const t=$('two');t.style.display=t.style.display=='none'?'grid':'none'};
 $('hbG').onclick=()=>{if($('out').scrollIntoView)$('out').scrollIntoView()};
+
+const P60=[0.61343,0.54127],P55=[0.640327,0.640327];
+const THD={M:'3:.5|4:.7|5:.8|6:1|8:1.25|10:1.5|12:1.75|14:2|16:2|18:2.5|20:2.5|22:2.5|24:3|27:3|30:3.5|33:3.5|36:4|39:4|42:4.5|45:4.5|48:5|52:5|56:5.5|60:5.5|64:6',
+MF:'8:1|10:1|10:1.25|12:1.25|12:1.5|14:1.5|16:1.5|18:1.5|20:1.5|22:1.5|24:1.5|24:2|27:1.5|30:1.5|30:2|33:2|36:1.5|36:2|39:2|42:2|45:1.5|48:2|52:2|56:2',
+G:'1/8:9.728:28|1/4:13.157:19|3/8:16.662:19|1/2:20.955:14|5/8:22.911:14|3/4:26.441:14|7/8:30.201:14|1:33.249:11|1-1/8:37.897:11|1-1/4:41.910:11|1-1/2:47.803:11|1-3/4:53.746:11|2:59.614:11',
+R:'1/8:9.728:28:4|1/4:13.157:19:6|3/8:16.662:19:6.4|1/2:20.955:14:8.2|3/4:26.441:14:9.5|1:33.249:11:10.4|1-1/4:41.910:11:12.7|1-1/2:47.803:11:12.7|2:59.614:11:15.9',
+UN:'1/4-20 UNC:.25:20|1/4-28 UNF:.25:28|5/16-18 UNC:.3125:18|5/16-24 UNF:.3125:24|3/8-16 UNC:.375:16|3/8-24 UNF:.375:24|7/16-14 UNC:.4375:14|7/16-20 UNF:.4375:20|1/2-13 UNC:.5:13|1/2-20 UNF:.5:20|9/16-12 UNC:.5625:12|5/8-11 UNC:.625:11|5/8-18 UNF:.625:18|3/4-10 UNC:.75:10|3/4-16 UNF:.75:16|7/8-9 UNC:.875:9|7/8-14 UNF:.875:14|1-8 UNC:1:8|1-12 UNF:1:12|1-1/4-7 UNC:1.25:7|1-1/4-12 UNF:1.25:12|1-1/2-6 UNC:1.5:6|1-1/2-12 UNF:1.5:12|2-4.5 UNC:2:4.5',
+NPT:'1/8:.405:27|1/4:.540:18|3/8:.675:18|1/2:.840:14|3/4:1.050:14|1:1.315:11.5|1-1/4:1.660:11.5|1-1/2:1.900:11.5|2:2.375:11.5'};
+const THN=[['M','M - metrički'],['MF','MF - metrički fini'],['G','G - BSP cilindrični'],['UN','UN - UNC/UNF'],['R','R / PT - BSPT konusni 1:16'],['NPT','NPT - konusni 1:16']];
+function thEnts(t){t=THD[t]?t:'M';return THD[t].split('|').map(x=>{const f=x.split(':'),v=f.map(Number);
+ if(t=='M'||t=='MF')return{n:'M'+f[0]+(t=='MF'?'x'+f[1]:' ('+f[1]+')'),d:v[0],p:v[1],a:60,f:P60,t:0};
+ if(t=='UN')return{n:f[0],d:v[1]*25.4,p:25.4/v[2],a:60,f:P60,t:0};
+ if(t=='G')return{n:'G '+f[0],d:v[1],p:25.4/v[2],a:55,f:P55,t:0};
+ if(t=='R')return{n:'R/PT '+f[0],d:v[1]-v[3]/16,p:25.4/v[2],a:55,f:P55,t:1};
+ const D=v[1],pi=1/v[2],e0=D-(0.05*D+1.1)*pi;return{n:'NPT '+f[0],d:(e0+0.6495*pi)*25.4,p:25.4*pi,a:60,f:[.8,.8],t:1}})}
+function thSizes(){$('ts').innerHTML=thEnts($('tt').value).map((x,i)=>`<option value="${i}">${x.n}</option>`).join('');thPick()}
+function thPick(){const x=thEnts($('tt').value)[$('ts').value||0];$('td').value=+x.d.toFixed(3);$('tp').value=+x.p.toFixed(4);$('tn').value=''}
+function thCalc(){const E=$('terr'),O=$('tout');E.textContent='';
+ const x=thEnts($('tt').value)[$('ts').value||0],d=num('td'),p=num('tp'),z1=num('tz1'),z2=num('tz2'),ni=$('ti').value=='1';
+ if(d===null||p===null||z1===null||z2===null||p<=0){E.textContent='Upiši prečnik, korak, početni i krajnji Z.';return}
+ if(z1<=z2){E.textContent='Početni Z mora biti veći od krajnjeg (obrada ide u -Z).';return}
+ const L=z1-z2,h=(ni?x.f[1]:x.f[0])*p;let X,Xs,R=0;
+ if(!ni){if(x.t){X=d+L/16-2*h;R=-L/32}else X=d-2*h;Xs=d+2}
+ else{if(x.t){X=d-L/16;R=L/32}else X=d;Xs=d-2*h-2}
+ let N=num('tn');if(!N||N<2)N=Math.max(5,Math.min(16,Math.round(4+4*p)));
+ const dd=h/Math.sqrt(N),Q=Math.max(10,Math.round(dd*100)*10),da=Q/1000;let cum=[],n=1;
+ while(da*Math.sqrt(n)<h-1e-6&&n<60){cum.push(da*Math.sqrt(n));n++}if(cum.length&&h-cum[cum.length-1]<0.012)cum[cum.length-1]=h;else cum.push(h);
+ const dmin=Math.min(80,Math.max(10,Math.round(da*500)*10)),fin=Math.min(0.05,Math.round(h*10)/100),f3=v=>v.toFixed(3);
+ O.textContent=`G0 X${f3(Xs)} Z${f3(z1)}\nG76 P0210${x.a} Q${dmin} R${fin}\nG76 X${f3(X)} Z${f3(z2)}${x.t?' R'+f3(R):''} P${Math.round(h*1000)} Q${Q} F${+p.toFixed(4)}`;
+ $('tinfo').textContent=`Visina navoja ${f3(h)} mm | prolaza ${cum.length} + 2 prazna | dubine (mm): ${cum.map(v=>v.toFixed(2)).join(' ')}`+(x.t?' | Konusni navoj: d je prečnik na POČETKU navoja. Provjeri znak R i početni X u simulaciji!':'')}
+$('tt').innerHTML=THN.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');
+$('tt').onchange=thSizes;$('ts').onchange=thPick;$('tc').onclick=thCalc;['tz1','tz2'].forEach(id=>$(id).classList.add('sg'));
+$('hbT').onclick=()=>{const t=$('thr');t.style.display=t.style.display=='none'?'block':'none'};thSizes();
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
